@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>A Gig to Remember — Movie Night</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#071024;color:#e6eef6;margin:0;padding:20px}
+.container{max-width:900px;margin:0 auto}
+.header{display:flex;justify-content:space-between;align-items:center}
+.poster{display:flex;gap:20px;margin-top:18px}
+.poster img{width:320px;height:480px;object-fit:cover;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+.card{background:rgba(255,255,255,0.03);padding:16px;border-radius:10px}
+.btn{background:#ff6b6b;color:white;padding:10px 12px;border:none;border-radius:8px;cursor:pointer}
+.small{color:#9aa4b2;font-size:14px}
+.countdown{display:flex;gap:10px;margin-top:12px}
+.unit{background:rgba(255,255,255,0.02);padding:8px 12px;border-radius:8px;text-align:center}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:50}
+.modal .box{background:#061022;padding:16px;border-radius:8px;max-width:800px;width:94%}
+.input,textarea,select{width:100%;padding:8px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:#e6eef6;margin-top:6px}
+.footer{margin-top:14px;color:#9aa4b2;font-size:13px}
+@media(max-width:720px){.poster{flex-direction:column}.poster img{width:100%;height:360px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="small">You're Invited</div>
+      <h1 style="margin:6px 0 0 0">A Gig to Remember</h1>
+    </div>
+    <div class="small">Hosted by <strong>Your wifey</strong></div>
+  </div>
+
+  <div class="poster">
+    <img id="posterImg" src="poster.jpg" alt="poster">
+    <div style="flex:1">
+      <div class="card">
+        <div style="font-weight:700;font-size:18px">A Gig to Remember — Movie Night</div>
+        <div id="eventWhen" class="small" style="margin-top:6px"></div>
+
+        <div class="countdown" id="countdown" style="margin-top:12px">
+          <div class="unit"><div id="days">--</div><div class="small">Days</div></div>
+          <div class="unit"><div id="hours">--</div><div class="small">Hours</div></div>
+          <div class="unit"><div id="minutes">--</div><div class="small">Minutes</div></div>
+          <div class="unit"><div id="seconds">--</div><div class="small">Seconds</div></div>
+        </div>
+
+        <p class="small" style="margin-top:12px"><strong>Where:</strong> In your most cozy place</p>
+        <p class="small"><strong>What to bring:</strong> Snacks and comfy blankets</p>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn" id="watchTrailerBtn">Watch trailer</button>
+          <button class="btn" id="rsvpBtn" style="background:#556bff">RSVP</button>
+          <button class="btn" id="addCalBtn" style="background:#2dbf73">Add to calendar</button>
+        </div>
+
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700">Guest RSVP</div>
+        <div id="rsvpList" class="small" style="margin-top:8px">No RSVPs yet — be the first!</div>
+      </div>
+
+      <div class="footer">Tip: Click poster or "Watch trailer" to preview the trailer. RSVPs are stored locally in your browser.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div id="modalTitle" style="font-weight:700">Trailer</div>
+      <button id="closeModal" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,0.06)">Close</button>
+    </div>
+    <div id="modalContent" style="margin-top:12px">
+      <div id="trailerWrap" style="display:block">
+        <div style="position:relative;padding-top:56.25%;background:#000;border-radius:6px;overflow:hidden">
+          <iframe id="trailerFrame" src="" style="position:absolute;inset:0;border:0;width:100%;height:100%" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+
+      <div id="rsvpFormWrap" style="display:none">
+        <form id="rsvpForm">
+          <label class="small">Name</label>
+          <input id="guestName" class="input" required>
+          <label class="small">Attending?</label>
+          <select id="attending" class="input"><option>Yes — I'll be there</option><option>Maybe</option><option>No</option></select>
+          <label class="small">Guests</label>
+          <input id="guests" type="number" class="input" min="0" value="0">
+          <label class="small">Message</label>
+          <textarea id="message" rows="3" class="input"></textarea>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn" type="submit">Send RSVP</button>
+            <button class="btn" id="rsvpCancel" type="button" style="background:transparent;border:1px solid rgba(255,255,255,0.06)">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const EVENT_DATE = new Date("2025-11-30T18:00:00");
+const TRAILER_URL = "https://www.youtube.com/embed/Ej59axA3R4w";
+document.getElementById('eventWhen').textContent = EVENT_DATE.toLocaleString();
+
+function tick(){
+  const now = new Date();
+  const diff = EVENT_DATE - now;
+  if(diff<=0){ document.getElementById('days').textContent=0;document.getElementById('hours').textContent=0;document.getElementById('minutes').textContent=0;document.getElementById('seconds').textContent=0; return; }
+  const sec = Math.floor(diff/1000%60);
+  const min = Math.floor(diff/1000/60%60);
+  const hr = Math.floor(diff/1000/60/60%24);
+  const days = Math.floor(diff/1000/60/60/24);
+  document.getElementById('days').textContent=days;
+  document.getElementById('hours').textContent=hr;
+  document.getElementById('minutes').textContent=min;
+  document.getElementById('seconds').textContent=sec;
+}
+tick(); setInterval(tick,1000);
+
+const modal = document.getElementById('modal');
+const trailerFrame = document.getElementById('trailerFrame');
+function openModal(mode){
+  if(mode==="trailer"){ document.getElementById('trailerWrap').style.display='block'; document.getElementById('rsvpFormWrap').style.display='none'; trailerFrame.src=TRAILER_URL+"?autoplay=1&rel=0"; document.getElementById('modalTitle').textContent="Trailer" }
+  else{ document.getElementById('trailerWrap').style.display='none'; document.getElementById('rsvpFormWrap').style.display='block'; trailerFrame.src=''; document.getElementById('modalTitle').textContent="RSVP" }
+  modal.style.display='flex';
+}
+function closeModal(){ trailerFrame.src=''; modal.style.display='none' }
+document.getElementById('watchTrailerBtn').addEventListener('click',()=>openModal('trailer'));
+document.getElementById('posterImg').addEventListener('click',()=>openModal('trailer'));
+document.getElementById('closeModal').addEventListener('click',closeModal);
+
+document.getElementById('rsvpBtn').addEventListener('click',()=>openModal('rsvp'));
+document.getElementById('rsvpCancel').addEventListener('click',closeModal);
+
+const rsvpForm = document.getElementById('rsvpForm');
+rsvpForm.addEventListener('submit',(e)=>{
+  e.preventDefault();
+  const entry = {name:document.getElementById('guestName').value,attending:document.getElementById('attending').value,guests:document.getElementById('guests').value,message:document.getElementById('message').value,time:new Date().toISOString()};
+  const list = JSON.parse(localStorage.getItem('rsvps')||'[]');
+  list.unshift(entry);
+  localStorage.setItem('rsvps',JSON.stringify(list));
+  render();
+  closeModal();
+});
+
+function render(){
+  const list = JSON.parse(localStorage.getItem('rsvps')||'[]');
+  const el = document.getElementById('rsvpList');
+  if(list.length===0){ el.textContent='No RSVPs yet — be the first!'; return; }
+  el.innerHTML = '';
+  list.slice(0,10).forEach(i=>{
+    const d = new Date(i.time);
+    const div = document.createElement('div');
+    div.style.padding='8px 0';
+    div.style.borderBottom='1px dashed rgba(255,255,255,0.03)';
+    div.innerHTML = `<strong style="color:#fff">${escapeHtml(i.name)}</strong> — <span class="small">${escapeHtml(i.attending)}</span><div class="small">${i.guests} guests • ${d.toLocaleString()}</div><div class="small">${escapeHtml(i.message||'')}</div>`;
+    el.appendChild(div);
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+
+document.getElementById('addCalBtn').addEventListener('click',()=>{
+  const start = EVENT_DATE;
+  const end = new Date(start.getTime() + 150*60000);
+  function pad(n){return String(n).padStart(2,'0')}
+  function icsDate(d){return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())}
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','BEGIN:VEVENT',`DTSTART:${icsDate(start)}`,`DTEND:${icsDate(end)}`,'SUMMARY:A Gig to Remember','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob = new Blob([ics],{type:'text/calendar'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'A_Gig_to_Remember.ics'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+render();
+</script>
+</body>
+</html>
